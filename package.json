@@ -1,0 +1,34 @@
+{
+  "name": "insurance-agent-backend",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "homepage": "https://github.com/Chanuka-Gishen/insurance-agent-backend#readme",
+  "bugs": {
+    "url": "https://github.com/Chanuka-Gishen/insurance-agent-backend/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chanuka-Gishen/insurance-agent-backend.git"
+  },
+  "license": "ISC",
+  "author": "Chanuka-Gishen",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "joi": "^18.2.3",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.9.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prettier": "^3.9.6"
+  }
+}
