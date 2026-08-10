@@ -4,10 +4,10 @@ import { authenticate } from "../middleware/auth.middleware.js";
 import { loginSchema } from "../validations/auth.validation.js";
 import { validate } from "../middleware/validate.middleware.js";
 
-const authRouter = express.Router();
+const router = express.Router();
 
-authRouter.post("/login", validate(loginSchema), login);
+router.post("/login", validate(loginSchema), login);
 
-authRouter.post("/logout", authenticate, logout);
+router.post("/logout", authenticate, logout);
 
-export default authRouter;
+export default router;
