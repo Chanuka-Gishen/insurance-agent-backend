@@ -3,7 +3,7 @@ import { generateToken } from "../utils/jwt.util.js";
 import { loginSchema } from "../validations/auth.validation.js";
 
 export const login = async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password } = req.validated.body;
 
   if (username !== process.env.ADMIN_USERNAME) {
     return res.status(401).json({

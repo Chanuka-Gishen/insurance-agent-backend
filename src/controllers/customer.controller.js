@@ -2,7 +2,7 @@ import Customer from "../models/customer.model.js";
 
 export const createCustomer = async (req, res) => {
   try {
-    const customer = await Customer.create(req.body);
+    const customer = await Customer.create(req.validated.body);
 
     return res.status(201).json({
       responseCode: 201,
@@ -23,7 +23,8 @@ export const createCustomer = async (req, res) => {
 
 export const getCustomers = async (req, res) => {
   try {
-    const { page, limit, search, customerType, source, isActive } = req.query;
+    const { page, limit, search, customerType, source, isActive } =
+      req.validated.query;
 
     const filter = {};
 
@@ -119,7 +120,7 @@ export const getCustomers = async (req, res) => {
 
 export const getCustomerById = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.validated.params;
 
     const customer = await Customer.findById(id).lean();
 
@@ -149,9 +150,9 @@ export const getCustomerById = async (req, res) => {
 
 export const updateCustomer = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.validated.params;
 
-    const customer = await Customer.findByIdAndUpdate(id, req.body, {
+    const customer = await Customer.findByIdAndUpdate(id, req.validated.body, {
       new: true,
       runValidators: true,
     });
@@ -182,7 +183,7 @@ export const updateCustomer = async (req, res) => {
 
 export const deleteCustomer = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.validated.params;
 
     const customer = await Customer.findByIdAndDelete(id);
 

@@ -3,7 +3,7 @@ import Insurance from "../models/insurance.model.js";
 
 export const createCustomerInsurance = async (req, res) => {
   try {
-    const { customerId } = req.params;
+    const { customerId } = req.validated.params;
 
     const customer = await Customer.findById(customerId);
 
@@ -15,7 +15,7 @@ export const createCustomerInsurance = async (req, res) => {
     }
 
     const insurance = await Insurance.create({
-      ...req.body,
+      ...req.validated.body,
       customerId,
     });
 
@@ -38,10 +38,10 @@ export const createCustomerInsurance = async (req, res) => {
 
 export const getCustomerInsurances = async (req, res) => {
   try {
-    const { customerId } = req.params;
+    const { customerId } = req.validated.params;
 
     const { page, limit, insuranceType, insuranceCompany, status, search } =
-      req.query;
+      req.validated.query;
 
     const customerExists = await Customer.exists({
       _id: customerId,
@@ -133,7 +133,7 @@ export const getCustomerInsurances = async (req, res) => {
 
 export const getCustomerInsuranceById = async (req, res) => {
   try {
-    const { customerId, insuranceId } = req.params;
+    const { customerId, insuranceId } = req.validated.params;
 
     const insurance = await Insurance.findOne({
       _id: insuranceId,
@@ -166,14 +166,14 @@ export const getCustomerInsuranceById = async (req, res) => {
 
 export const updateCustomerInsurance = async (req, res) => {
   try {
-    const { customerId, insuranceId } = req.params;
+    const { customerId, insuranceId } = req.validated.params;
 
     const insurance = await Insurance.findOneAndUpdate(
       {
         _id: insuranceId,
         customerId,
       },
-      req.body,
+      req.validated.body,
       {
         new: true,
         runValidators: true,
@@ -206,7 +206,7 @@ export const updateCustomerInsurance = async (req, res) => {
 
 export const deleteCustomerInsurance = async (req, res) => {
   try {
-    const { customerId, insuranceId } = req.params;
+    const { customerId, insuranceId } = req.validated.params;
 
     const insurance = await Insurance.findOneAndDelete({
       _id: insuranceId,
@@ -250,7 +250,7 @@ export const getInsurances = async (req, res) => {
       startTo,
       sortBy,
       sortOrder,
-    } = req.query;
+    } = req.validated.query;
 
     const filter = {};
 
@@ -362,7 +362,7 @@ export const getInsurances = async (req, res) => {
 
 export const getInsuranceById = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.validated.params;
 
     const insurance = await Insurance.findById(id)
       .populate(

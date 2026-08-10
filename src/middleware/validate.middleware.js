@@ -2,18 +2,21 @@ export const validate = (schema, source = "body") => {
   return (req, res, next) => {
     try {
       const { error, value } = schema.validate(req[source], {
-        abortEarly: true,
+        abortEarly: false,
         stripUnknown: true,
       });
 
       if (error) {
         return res.status(400).json({
           responseCode: 400,
-          responseMessage: error.details[0].message,
+          responseMessage: error.details
+            .map((detail) => detail.message)
+            .join(", "),
         });
       }
 
-      req[source] = value;
+      req.validated = req.validated || {};
+      req.validated[source] = value;
 
       next();
     } catch (error) {
