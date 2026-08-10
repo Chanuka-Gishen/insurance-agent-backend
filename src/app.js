@@ -3,6 +3,8 @@ import cors from "cors";
 
 import authRoutes from "./routes/auth.routes.js";
 import customerRoutes from "./routes/customer.routes.js";
+import insuranceRoutes from "./routes/insurance.routes.js";
+import globalInsuranceRoutes from "./routes/global-insurance.routes.js";
 
 const app = express();
 
@@ -21,5 +23,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/customers", customerRoutes);
+app.use("/api/customers/:customerId/insurances", insuranceRoutes);
+app.use("/api/insurances", globalInsuranceRoutes);
 
 export default app;

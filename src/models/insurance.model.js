@@ -11,7 +11,7 @@ import {
 
 const insuranceSchema = new mongoose.Schema(
   {
-    customer: {
+    customerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Customer",
       required: true,
