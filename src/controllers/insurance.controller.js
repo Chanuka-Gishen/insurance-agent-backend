@@ -300,7 +300,7 @@ export const updateCustomerInsurance = async (req, res) => {
       },
       normalizedData,
       {
-        new: true,
+        returnDocument: true,
         runValidators: true,
       },
     );
