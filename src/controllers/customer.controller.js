@@ -2,6 +2,17 @@ import Customer from "../models/customer.model.js";
 
 export const createCustomer = async (req, res) => {
   try {
+    const existingCustomer = await Customer.findOne({
+      nic: req.validated.body.nic,
+    });
+
+    if (existingCustomer) {
+      return res.status(400).json({
+        responseCode: 400,
+        responseMessage: "Customer already exists",
+      });
+    }
+
     const customer = await Customer.create(req.validated.body);
 
     return res.status(201).json({
