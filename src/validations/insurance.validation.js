@@ -6,46 +6,222 @@ import {
   INSURANCE_STATUS,
 } from "../constants/customer.constants.js";
 
-export const createInsuranceSchema = Joi.object({
-  policyNumber: Joi.string().trim().max(100).allow("", null),
+import { INSURANCE_PRODUCTS } from "../constants/insurance-products.constants.js";
 
-  insuranceType: Joi.string()
-    .valid(...CUSTOMER_INSURANCE_TYPES)
-    .required()
-    .messages({
-      "any.required": "Insurance type is required",
-      "any.only": "Invalid insurance type",
-    }),
+const objectId = Joi.string().hex().length(24);
 
-  insuranceCompany: Joi.string()
-    .valid(...CUSTOMER_COMPANIES)
-    .allow("", null),
+const motorDetailsSchema = Joi.object({
+  registrationNumber: Joi.string().trim().max(50).allow("", null),
 
-  description: Joi.string().trim().max(1000).allow("", null),
+  vehicleType: Joi.string().trim().max(100).allow("", null),
 
-  premiumAmount: Joi.number().min(0).allow(null),
+  make: Joi.string().trim().max(100).allow("", null),
 
-  insuredValue: Joi.number().min(0).allow(null),
+  model: Joi.string().trim().max(100).allow("", null),
 
-  startDate: Joi.date().allow(null),
+  manufactureYear: Joi.number()
+    .integer()
+    .min(1900)
+    .max(new Date().getFullYear() + 1)
+    .allow(null),
 
-  expiryDate: Joi.date().allow(null),
+  chassisNumber: Joi.string().trim().max(100).allow("", null),
 
-  status: Joi.string().valid(...INSURANCE_STATUS),
+  engineNumber: Joi.string().trim().max(100).allow("", null),
 
-  notes: Joi.string().trim().max(3000).allow("", null),
+  usageType: Joi.string().trim().max(100).allow("", null),
+
+  valuation: Joi.number().min(0).allow(null),
+
+  valuationDate: Joi.date().allow(null),
+
+  isLeased: Joi.boolean().default(false),
+
+  leasingCompany: Joi.string().trim().max(200).allow("", null),
 });
 
-export const updateInsuranceSchema = Joi.object({
-  policyNumber: Joi.string().trim().max(100).allow("", null),
+const propertyDetailsSchema = Joi.object({
+  propertyType: Joi.string().trim().max(100).allow("", null),
 
-  insuranceType: Joi.string().valid(...CUSTOMER_INSURANCE_TYPES),
+  address: Joi.string().trim().max(500).allow("", null),
+
+  city: Joi.string().trim().max(100).allow("", null),
+
+  buildingValue: Joi.number().min(0).allow(null),
+
+  contentsValue: Joi.number().min(0).allow(null),
+
+  valuation: Joi.number().min(0).allow(null),
+
+  valuationDate: Joi.date().allow(null),
+
+  constructionType: Joi.string().trim().max(100).allow("", null),
+
+  constructionYear: Joi.number()
+    .integer()
+    .min(1800)
+    .max(new Date().getFullYear() + 1)
+    .allow(null),
+});
+
+const healthDetailsSchema = Joi.object({
+  planType: Joi.string().trim().max(100).allow("", null),
+
+  numberOfMembers: Joi.number().integer().min(1).allow(null),
+
+  coverageLimit: Joi.number().min(0).allow(null),
+
+  relationshipType: Joi.string().trim().max(100).allow("", null),
+
+  remarks: Joi.string().trim().max(1000).allow("", null),
+});
+
+const marineDetailsSchema = Joi.object({
+  cargoType: Joi.string().trim().max(150).allow("", null),
+
+  transportMode: Joi.string().trim().max(100).allow("", null),
+
+  origin: Joi.string().trim().max(200).allow("", null),
+
+  destination: Joi.string().trim().max(200).allow("", null),
+
+  vesselName: Joi.string().trim().max(200).allow("", null),
+
+  shipmentReference: Joi.string().trim().max(150).allow("", null),
+
+  cargoValue: Joi.number().min(0).allow(null),
+});
+
+const travelDetailsSchema = Joi.object({
+  destination: Joi.string().trim().max(300).allow("", null),
+
+  departureDate: Joi.date().allow(null),
+
+  returnDate: Joi.date().min(Joi.ref("departureDate")).allow(null),
+
+  numberOfTravellers: Joi.number().integer().min(1).allow(null),
+
+  travelPurpose: Joi.string().trim().max(150).allow("", null),
+
+  coverageLimit: Joi.number().min(0).allow(null),
+});
+
+const casualtyDetailsSchema = Joi.object({
+  coverageType: Joi.string().trim().max(150).allow("", null),
+
+  occupation: Joi.string().trim().max(150).allow("", null),
+
+  businessType: Joi.string().trim().max(150).allow("", null),
+
+  numberOfEmployees: Joi.number().integer().min(0).allow(null),
+
+  liabilityLimit: Joi.number().min(0).allow(null),
+
+  riskDescription: Joi.string().trim().max(1000).allow("", null),
+});
+
+const validateProduct = (value, helpers) => {
+  const { insuranceType, productCode } = value;
+
+  if (!insuranceType || !productCode) {
+    return value;
+  }
+
+  const products = INSURANCE_PRODUCTS[insuranceType] || [];
+
+  const product = products.find((item) => item.code === productCode);
+
+  if (!product) {
+    return helpers.message({
+      custom: `Invalid productCode for insurance type ${insuranceType}`,
+    });
+  }
+
+  return value;
+};
+
+export const createInsuranceSchema = Joi.object({
+  insuranceType: Joi.string()
+    .valid(...CUSTOMER_INSURANCE_TYPES)
+    .required(),
+
+  productCode: Joi.string().trim().lowercase().required(),
+
+  productName: Joi.string().trim().max(200).required(),
 
   insuranceCompany: Joi.string()
     .valid(...CUSTOMER_COMPANIES)
     .allow("", null),
 
-  description: Joi.string().trim().max(1000).allow("", null),
+  policyNumber: Joi.string().trim().max(100).allow("", null),
+
+  proposalNumber: Joi.string().trim().max(100).allow("", null),
+
+  premiumAmount: Joi.number().min(0).allow(null),
+
+  insuredValue: Joi.number().min(0).allow(null),
+
+  startDate: Joi.date().allow(null),
+
+  expiryDate: Joi.date().min(Joi.ref("startDate")).allow(null),
+
+  status: Joi.string().valid(...INSURANCE_STATUS),
+
+  description: Joi.string().trim().max(2000).allow("", null),
+
+  motorDetails: Joi.when("insuranceType", {
+    is: "motor",
+    then: motorDetailsSchema.required(),
+    otherwise: Joi.forbidden(),
+  }),
+
+  propertyDetails: Joi.when("insuranceType", {
+    is: "property",
+    then: propertyDetailsSchema.required(),
+    otherwise: Joi.forbidden(),
+  }),
+
+  healthDetails: Joi.when("insuranceType", {
+    is: "health",
+    then: healthDetailsSchema.required(),
+    otherwise: Joi.forbidden(),
+  }),
+
+  marineDetails: Joi.when("insuranceType", {
+    is: "marine",
+    then: marineDetailsSchema.required(),
+    otherwise: Joi.forbidden(),
+  }),
+
+  travelDetails: Joi.when("insuranceType", {
+    is: "travel",
+    then: travelDetailsSchema.required(),
+    otherwise: Joi.forbidden(),
+  }),
+
+  casualtyDetails: Joi.when("insuranceType", {
+    is: "casualty",
+    then: casualtyDetailsSchema.required(),
+    otherwise: Joi.forbidden(),
+  }),
+
+  notes: Joi.string().trim().max(3000).allow("", null),
+}).custom(validateProduct);
+
+export const updateInsuranceSchema = Joi.object({
+  insuranceType: Joi.string().valid(...CUSTOMER_INSURANCE_TYPES),
+
+  productCode: Joi.string().trim().lowercase(),
+
+  productName: Joi.string().trim().max(200),
+
+  insuranceCompany: Joi.string()
+    .valid(...CUSTOMER_COMPANIES)
+    .allow("", null),
+
+  policyNumber: Joi.string().trim().max(100).allow("", null),
+
+  proposalNumber: Joi.string().trim().max(100).allow("", null),
 
   premiumAmount: Joi.number().min(0).allow(null),
 
@@ -56,6 +232,20 @@ export const updateInsuranceSchema = Joi.object({
   expiryDate: Joi.date().allow(null),
 
   status: Joi.string().valid(...INSURANCE_STATUS),
+
+  description: Joi.string().trim().max(2000).allow("", null),
+
+  motorDetails: motorDetailsSchema,
+
+  propertyDetails: propertyDetailsSchema,
+
+  healthDetails: healthDetailsSchema,
+
+  marineDetails: marineDetailsSchema,
+
+  travelDetails: travelDetailsSchema,
+
+  casualtyDetails: casualtyDetailsSchema,
 
   notes: Joi.string().trim().max(3000).allow("", null),
 })
@@ -65,16 +255,13 @@ export const updateInsuranceSchema = Joi.object({
   });
 
 export const customerInsuranceParamsSchema = Joi.object({
-  customerId: Joi.string().hex().length(24).required().messages({
-    "string.hex": "Invalid customer ID",
-    "string.length": "Invalid customer ID",
-    "any.required": "Customer ID is required",
-  }),
+  customerId: objectId.required(),
 
-  insuranceId: Joi.string().hex().length(24).optional().messages({
-    "string.hex": "Invalid insurance ID",
-    "string.length": "Invalid insurance ID",
-  }),
+  insuranceId: objectId.optional(),
+});
+
+export const insuranceIdSchema = Joi.object({
+  id: objectId.required(),
 });
 
 export const getCustomerInsurancesQuerySchema = Joi.object({
@@ -82,9 +269,13 @@ export const getCustomerInsurancesQuerySchema = Joi.object({
 
   limit: Joi.number().integer().min(1).max(100).default(20),
 
+  search: Joi.string().trim().allow("", null),
+
   insuranceType: Joi.string()
     .valid(...CUSTOMER_INSURANCE_TYPES)
     .allow("", null),
+
+  productCode: Joi.string().trim().lowercase().allow("", null),
 
   insuranceCompany: Joi.string()
     .valid(...CUSTOMER_COMPANIES)
@@ -93,16 +284,6 @@ export const getCustomerInsurancesQuerySchema = Joi.object({
   status: Joi.string()
     .valid(...INSURANCE_STATUS)
     .allow("", null),
-
-  search: Joi.string().trim().allow("", null),
-});
-
-export const insuranceIdSchema = Joi.object({
-  id: Joi.string().hex().length(24).required().messages({
-    "string.hex": "Invalid insurance ID",
-    "string.length": "Invalid insurance ID",
-    "any.required": "Insurance ID is required",
-  }),
 });
 
 export const getInsurancesQuerySchema = Joi.object({
@@ -112,11 +293,13 @@ export const getInsurancesQuerySchema = Joi.object({
 
   search: Joi.string().trim().allow("", null),
 
-  customerId: Joi.string().hex().length(24).allow("", null),
+  customerId: objectId.allow("", null),
 
   insuranceType: Joi.string()
     .valid(...CUSTOMER_INSURANCE_TYPES)
     .allow("", null),
+
+  productCode: Joi.string().trim().lowercase().allow("", null),
 
   insuranceCompany: Joi.string()
     .valid(...CUSTOMER_COMPANIES)

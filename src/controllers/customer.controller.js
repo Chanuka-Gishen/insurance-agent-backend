@@ -7,9 +7,7 @@ export const createCustomer = async (req, res) => {
     return res.status(201).json({
       responseCode: 201,
       responseMessage: "Customer created successfully",
-      response: {
-        customer,
-      },
+      response: customer,
     });
   } catch (error) {
     console.error("Create customer error:", error);
@@ -134,9 +132,7 @@ export const getCustomerById = async (req, res) => {
     return res.status(200).json({
       responseCode: 200,
       responseMessage: "Customer retrieved successfully",
-      response: {
-        customer,
-      },
+      response: customer,
     });
   } catch (error) {
     console.error("Get customer by ID error:", error);
@@ -153,7 +149,7 @@ export const updateCustomer = async (req, res) => {
     const { id } = req.validated.params;
 
     const customer = await Customer.findByIdAndUpdate(id, req.validated.body, {
-      new: true,
+      returnDocument: true,
       runValidators: true,
     });
 
@@ -167,9 +163,7 @@ export const updateCustomer = async (req, res) => {
     return res.status(200).json({
       responseCode: 200,
       responseMessage: "Customer updated successfully",
-      response: {
-        customer,
-      },
+      response: customer,
     });
   } catch (error) {
     console.error("Update customer error:", error);

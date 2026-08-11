@@ -28,7 +28,7 @@ router.get("/", validate(getCustomersQuerySchema, "query"), getCustomers);
 
 router.get("/:id", validate(customerIdSchema, "params"), getCustomerById);
 
-router.put(
+router.patch(
   "/:id",
   validate(customerIdSchema, "params"),
   validate(updateCustomerSchema),
